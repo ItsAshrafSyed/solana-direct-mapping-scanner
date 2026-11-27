@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Self-check fixtures
+        run: |
+          ./target/release/dm-scan scan fixtures/clean-native fixtures/clean-anchor --fail-on low
+          status=0
+          ./target/release/dm-scan scan fixtures/vulnerable-native --fail-on high || status=$?
+          test "$status" -eq 1

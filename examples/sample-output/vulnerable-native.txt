@@ -1,0 +1,93 @@
+dm-scan 0.1.0 - Solana Account Data Direct Mapping (SIMD-0460) source scan
+files scanned: 1  findings: 12  (high 5, medium 6, low 1, info 0)
+
+note: solana-program 2.1.0 (from fixtures/vulnerable-native/Cargo.toml)
+
+HIGH   DM006 [unchecked-struct-cast] fixtures/vulnerable-native/src/lib.rs:19:43
+       raw cast of bytes to `*const Vault`: no length check (len()/data_len()/size_of) found in this function
+       | let vault = unsafe { &*(data.as_ptr() as *const Vault) };
+       why: Casting account bytes to a fixed-size struct (raw pointer cast, transmute, ptr::read/read_unaligned, slice::from_raw_parts) without checking the length first. If the account is shorter than the struct, the read goes past the end of the account data and now fails.
+       fix: Check data_len()/data.len() >= size_of::<T>() before the cast, or use a checked API (bytemuck::try_from_bytes, data.get(..N)).
+       err: InstructionError::AccountDataTooSmall / InvalidRealloc
+       ref: https://solana.com/upgrades/direct-mapping § "Breaking Change: Every Account Data Access Is Checked"
+
+HIGH   DM004 [cross-region-pointer-arithmetic] fixtures/vulnerable-native/src/lib.rs:29:54
+       pointer `.sub(..)` walks backwards from a data pointer (e.g. into the 8-byte length field / account metadata)
+       | core::ptr::copy_nonoverlapping(data.as_ptr().sub(8), header.as_mut_ptr(), 40);
+       why: Pointer arithmetic that walks backwards from an account data pointer (e.g. data.as_ptr().sub(8) to reach the 8-byte length field) starts in the account's metadata region and ends in its data region. Accesses that span memory regions are access violations under SIMD-0460.
+       fix: Do one access per region: read the length with data.len()/data_len() and the body via a bounds-checked slice (data.get(..n)).
+       err: Access violation (ProgramFailedToComplete)
+       ref: https://solana.com/upgrades/direct-mapping § "Breaking Change: Accesses Cannot Span Memory Regions"
+
+HIGH   DM001 [realloc-without-zero-init] fixtures/vulnerable-native/src/lib.rs:36:13
+       realloc(new_len, false): grown bytes are not zero-initialized
+       | account.realloc(new_len, false)?;
+       why: AccountInfo::realloc(_, false) grows the length without writing the new bytes, so the first read of them is a read past the real end of the account and fails under virtual_address_space_adjustments.
+       fix: Replace with AccountInfo::resize(new_len), which always zero-fills, and stay within the growth limits (10 KiB per instruction, 10 MiB per account, transaction growth cap).
+       err: InstructionError::InvalidRealloc ("Failed to reallocate account data")
+       ref: https://solana.com/upgrades/direct-mapping § "Breaking Change: Every Account Data Access Is Checked"
+
+HIGH   DM012 [stack-layout-dependence] fixtures/vulnerable-native/src/lib.rs:71:42
+       address of a local converted to an integer: absolute stack addresses change when stack frame gaps are removed
+       | let addr = &local as *const [u8; 64] as usize;
+       why: SIMD-0460 removes stack frame gaps for every program (sBPFv0 included); sBPFv0 call/callx now bumps the stack pointer 4 KiB instead of 8 KiB. Absolute stack addresses, address math across frames, inline asm or overruns that used to hit a gap now read/write the neighbouring frame. This can change behavior WITHOUT an error.
+       fix: Remove absolute stack addresses, pointer-to-integer math on stack locals, and out-of-bounds stack accesses. Test stack-heavy unsafe code on devnet and watch for unexplained compute-unit changes.
+       err: None (silent) or Access violation
+       ref: https://solana.com/upgrades/direct-mapping § "Breaking Change: Stack Frame Gaps Are Removed" ; SIMD-0460
+
+HIGH   DM012 [stack-layout-dependence] fixtures/vulnerable-native/src/lib.rs:73:32
+       hard-coded stack start address 0x200000000: stack layout changes when frame gaps are removed
+       | (addr as u64).wrapping_sub(0x200000000) ^ input_start
+       (see first DM012 finding above for why/fix, or `dm-scan explain DM012`)
+
+MEDIUM DM005 [raw-memory-copy] fixtures/vulnerable-native/src/lib.rs:29:20
+       `core::ptr::copy_nonoverlapping`: make sure source and destination each stay inside one region
+       | core::ptr::copy_nonoverlapping(data.as_ptr().sub(8), header.as_mut_ptr(), 40);
+       why: Raw copies (ptr::copy_nonoverlapping, ptr::copy, write_bytes, sol_memcpy_/sol_memmove_/sol_memset_/sol_memcmp_) must not cross a region boundary (account metadata, account data, instruction data, stack, heap). A single load/store/syscall that crosses regions faults.
+       fix: Ensure each raw copy stays inside one region, or split it into one access per region. Prefer safe slice copies (copy_from_slice) on SDK-provided slices, which stay inside one region.
+       err: Access violation (ProgramFailedToComplete)
+       ref: https://solana.com/upgrades/direct-mapping § "Breaking Change: Accesses Cannot Span Memory Regions"
+
+MEDIUM DM002 [deprecated-realloc] fixtures/vulnerable-native/src/lib.rs:44:13
+       AccountInfo::realloc is deprecated/removed; use resize
+       | account.realloc(new_len, true)
+       why: AccountInfo::realloc was deprecated in solana-account-info 2.3.0 and removed in 3.0.0. The guide's checklist says to replace realloc with resize. Growth beyond the limits faults.
+       fix: Use AccountInfo::resize(new_len) (always zero-fills). Keep growth within 10 KiB per instruction and 10 MiB per account.
+       err: InstructionError::InvalidRealloc
+       ref: https://solana.com/upgrades/direct-mapping § "Migration Checklist"
+
+MEDIUM DM007 [unchecked-index] fixtures/vulnerable-native/src/lib.rs:60:20
+       `.get_unchecked(..)` skips bounds checks
+       | unsafe { *data.get_unchecked(i) }
+       why: get_unchecked / get_unchecked_mut skip bounds checks. On account data, an index at or past data_len() is a read past the end (or an implicit resize on write), which is now checked by the runtime.
+       fix: Use checked indexing (data.get(i)) or assert the length before the unchecked access.
+       err: InstructionError::AccountDataTooSmall / InvalidRealloc
+       ref: https://solana.com/upgrades/direct-mapping § "Breaking Change: Every Account Data Access Is Checked"
+
+MEDIUM DM013 [serialized-input-layout-assumption] fixtures/vulnerable-native/src/lib.rs:65:30
+       MAX_PERMITTED_DATA_INCREASE in unsafe code: reads into realloc padding beyond data_len now fail
+       | *data_ptr.add(data_len + MAX_PERMITTED_DATA_INCREASE - 1)
+       why: Hard-coded VM input addresses (0x400000000 / MM_INPUT_START) or use of MAX_PERMITTED_DATA_INCREASE in pointer math indicate a hand-written input deserializer. Reads into the realloc padding beyond data_len, or single accesses spanning the length field, metadata, data or instruction data regions, now fault.
+       fix: Use the SDK/pinocchio entrypoint deserializer, or make every access stay within one region and within the account's current length.
+       err: AccountDataTooSmall / InvalidRealloc / Access violation
+       ref: https://solana.com/upgrades/direct-mapping § "Breaking Change: Accesses Cannot Span Memory Regions"
+
+MEDIUM DM013 [serialized-input-layout-assumption] fixtures/vulnerable-native/src/lib.rs:72:28
+       hard-coded input region address 0x400000000: hand-written input parsing
+       | let input_start: u64 = 0x400000000;
+       (see first DM013 finding above for why/fix, or `dm-scan explain DM013`)
+
+MEDIUM DM005 [raw-memory-copy] fixtures/vulnerable-native/src/lib.rs:81:14
+       raw syscall `sol_memcpy_`: one call must not span two memory regions
+       | unsafe { sol_memcpy_(dst, src, n) }
+       (see first DM005 finding above for why/fix, or `dm-scan explain DM005`)
+
+LOW    DM008 [mutable-borrow-without-writable-or-owner-check] fixtures/vulnerable-native/src/lib.rs:50:28
+       mutable account-data borrow in a function with no is_writable/owner check
+       | let mut data = account.try_borrow_mut_data()?;
+       why: Function borrows account data mutably but never checks is_writable or the owner. Under the new rules every write is checked against the writable flag and owner, even if the write restores the old value.
+       fix: Only write to accounts that are writable and owned by your program. Remove writes that restore the old value; the runtime checks the write, not the final value.
+       err: InstructionError::ReadonlyDataModified / ExternalAccountDataModified
+       ref: https://solana.com/upgrades/direct-mapping § "Breaking Change: Every Account Data Access Is Checked"
+
+Next: test every instruction (incl. close, resize and CPI paths) on solana-test-validator and devnet. Guide: https://solana.com/upgrades/direct-mapping

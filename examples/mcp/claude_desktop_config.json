@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dm-scan": {
+      "command": "/ABSOLUTE/PATH/solana-direct-mapping-scanner/target/release/dm-scan-mcp",
+      "args": []
+    }
+  }
+}

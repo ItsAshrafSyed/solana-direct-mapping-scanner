@@ -1,0 +1,22 @@
+ID      SEVERITY  NAME
+DM001   high      realloc-without-zero-init
+DM002   medium    deprecated-realloc
+DM003   high      anchor-realloc-without-zero
+DM004   high      cross-region-pointer-arithmetic
+DM005   medium    raw-memory-copy
+DM006   high      unchecked-struct-cast
+DM007   medium    unchecked-index
+DM008   low       mutable-borrow-without-writable-or-owner-check
+DM009   high      anchor-exit-after-cpi-reassign
+DM010   low       anchor-version-before-fix
+DM011   medium    pinocchio-realloc-before-0.9
+DM012   high      stack-layout-dependence
+DM013   medium    serialized-input-layout-assumption
+DM014   info      unsafe-code
+DMP001  medium    sbpf-v0-stack-gaps
+DMP002  medium    immutable-program
+
+Feature gates:
+  virtual_address_space_adjustments        7VgiehxNxu53KdxgLspGQY8myE6f7UokaWa4jsGcaSz  [SIMD-0460]
+  account_data_direct_mapping              CR3dVN2Yoo95Y96kLSTaziWDAQT2MNEpiWh5cqVq2pNE  [none]
+  syscall_parameter_address_restrictions   EDGMC5kxFxGk4ixsNkGt8bW7QL5hDMXnbwaZvYMwNfzF  [SIMD-0459]

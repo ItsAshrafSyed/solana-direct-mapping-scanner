@@ -1,0 +1,7 @@
+dm-scan 0.1.0 - Solana Account Data Direct Mapping (SIMD-0460) source scan
+files scanned: 2  findings: 0  (high 0, medium 0, low 0, info 0)
+
+note: anchor-lang 1.2.2 (from fixtures/clean-anchor/Cargo.toml)
+note: solana-program 2.3.0 (from fixtures/clean-native/Cargo.toml)
+
+No risky patterns found beyond informational notes. The guide still recommends testing every instruction on devnet/solana-test-validator.

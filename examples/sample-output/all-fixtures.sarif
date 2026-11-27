@@ -1,0 +1,1076 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/clean-anchor/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "pub pda: Account<'info, State>,"
+                  },
+                  "startColumn": 9,
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "mutable `Account` field `pda` in `Delegate` (anchor-lang 0.30.1); the `Delegate` handler reassigns/delegates via CPI at fixtures/clean-anchor/src/lib.rs:19. Anchor's exit write into a reassigned account fails Fix: Upgrade to Anchor v1.2.2 (fix: anchor PR #5011) and rebuild. Until then, declare accounts you reassign via CPI as UncheckedAccount/AccountInfo and check owner and type yourself."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "high"
+          },
+          "ruleId": "DM009",
+          "ruleIndex": 8
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/regex-fallback/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "account.realloc(64, false)?;"
+                  },
+                  "startColumn": 12,
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "realloc(new_len, false): grown bytes are not zero-initialized (regex fallback) Fix: Replace with AccountInfo::resize(new_len), which always zero-fills, and stay within the growth limits (10 KiB per instruction, 10 MiB per account, transaction growth cap)."
+          },
+          "properties": {
+            "engine": "regex",
+            "severity": "high"
+          },
+          "ruleId": "DM001",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/regex-fallback/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "let len = unsafe { *(account.data.borrow().as_ptr().sub(8) as *const u64) };"
+                  },
+                  "startColumn": 48,
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "pointer walks backwards from a data pointer (regex fallback) Fix: Do one access per region: read the length with data.len()/data_len() and the body via a bounds-checked slice (data.get(..n))."
+          },
+          "properties": {
+            "engine": "regex",
+            "severity": "high"
+          },
+          "ruleId": "DM004",
+          "ruleIndex": 3
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-anchor/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "pub pda: Account<'info, State>,"
+                  },
+                  "startColumn": 9,
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "mutable `Account` field `pda` in `Delegate` (anchor-lang 0.30.1); the `Delegate` handler reassigns/delegates via CPI at fixtures/clean-anchor/src/lib.rs:19. Anchor's exit write into a reassigned account fails Fix: Upgrade to Anchor v1.2.2 (fix: anchor PR #5011) and rebuild. Until then, declare accounts you reassign via CPI as UncheckedAccount/AccountInfo and check owner and type yourself."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "high"
+          },
+          "ruleId": "DM009",
+          "ruleIndex": 8
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-anchor/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "#[account(mut, realloc = 8 + 64, realloc::payer = payer, realloc::zero = false)]"
+                  },
+                  "startColumn": 5,
+                  "startLine": 42
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "`realloc` constraint on `state` with anchor-lang 0.30.1 (< 0.32) and no `realloc::zero = true` Fix: Upgrade to Anchor v0.32 or later, or set `realloc::zero = true` on the constraint."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "high"
+          },
+          "ruleId": "DM003",
+          "ruleIndex": 2
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "let vault = unsafe { &*(data.as_ptr() as *const Vault) };"
+                  },
+                  "startColumn": 43,
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "raw cast of bytes to `*const Vault`: no length check (len()/data_len()/size_of) found in this function Fix: Check data_len()/data.len() >= size_of::<T>() before the cast, or use a checked API (bytemuck::try_from_bytes, data.get(..N))."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "high"
+          },
+          "ruleId": "DM006",
+          "ruleIndex": 5
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "core::ptr::copy_nonoverlapping(data.as_ptr().sub(8), header.as_mut_ptr(), 40);"
+                  },
+                  "startColumn": 54,
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "pointer `.sub(..)` walks backwards from a data pointer (e.g. into the 8-byte length field / account metadata) Fix: Do one access per region: read the length with data.len()/data_len() and the body via a bounds-checked slice (data.get(..n))."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "high"
+          },
+          "ruleId": "DM004",
+          "ruleIndex": 3
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "account.realloc(new_len, false)?;"
+                  },
+                  "startColumn": 13,
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "realloc(new_len, false): grown bytes are not zero-initialized Fix: Replace with AccountInfo::resize(new_len), which always zero-fills, and stay within the growth limits (10 KiB per instruction, 10 MiB per account, transaction growth cap)."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "high"
+          },
+          "ruleId": "DM001",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "let addr = &local as *const [u8; 64] as usize;"
+                  },
+                  "startColumn": 42,
+                  "startLine": 71
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "address of a local converted to an integer: absolute stack addresses change when stack frame gaps are removed Fix: Remove absolute stack addresses, pointer-to-integer math on stack locals, and out-of-bounds stack accesses. Test stack-heavy unsafe code on devnet and watch for unexplained compute-unit changes."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "high"
+          },
+          "ruleId": "DM012",
+          "ruleIndex": 11
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "(addr as u64).wrapping_sub(0x200000000) ^ input_start"
+                  },
+                  "startColumn": 32,
+                  "startLine": 73
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "hard-coded stack start address 0x200000000: stack layout changes when frame gaps are removed Fix: Remove absolute stack addresses, pointer-to-integer math on stack locals, and out-of-bounds stack accesses. Test stack-heavy unsafe code on devnet and watch for unexplained compute-unit changes."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "high"
+          },
+          "ruleId": "DM012",
+          "ruleIndex": 11
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/regex-fallback/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "account.realloc(64, false)?;"
+                  },
+                  "startColumn": 12,
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "realloc with pinocchio 0.8.4 (< 0.9) Fix: Upgrade pinocchio to v0.9+ (or call resize directly)."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM011",
+          "ruleIndex": 10
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "core::ptr::copy_nonoverlapping(data.as_ptr().sub(8), header.as_mut_ptr(), 40);"
+                  },
+                  "startColumn": 20,
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "`core::ptr::copy_nonoverlapping`: make sure source and destination each stay inside one region Fix: Ensure each raw copy stays inside one region, or split it into one access per region. Prefer safe slice copies (copy_from_slice) on SDK-provided slices, which stay inside one region."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM005",
+          "ruleIndex": 4
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "account.realloc(new_len, false)?;"
+                  },
+                  "startColumn": 13,
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "realloc with pinocchio 0.8.4 (< 0.9) Fix: Upgrade pinocchio to v0.9+ (or call resize directly)."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM011",
+          "ruleIndex": 10
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "account.realloc(new_len, true)"
+                  },
+                  "startColumn": 13,
+                  "startLine": 44
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "AccountInfo::realloc is deprecated/removed; use resize Fix: Use AccountInfo::resize(new_len) (always zero-fills). Keep growth within 10 KiB per instruction and 10 MiB per account."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM002",
+          "ruleIndex": 1
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "account.realloc(new_len, true)"
+                  },
+                  "startColumn": 13,
+                  "startLine": 44
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "realloc with pinocchio 0.8.4 (< 0.9) Fix: Upgrade pinocchio to v0.9+ (or call resize directly)."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM011",
+          "ruleIndex": 10
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "unsafe { *data.get_unchecked(i) }"
+                  },
+                  "startColumn": 20,
+                  "startLine": 60
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "`.get_unchecked(..)` skips bounds checks Fix: Use checked indexing (data.get(i)) or assert the length before the unchecked access."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM007",
+          "ruleIndex": 6
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "*data_ptr.add(data_len + MAX_PERMITTED_DATA_INCREASE - 1)"
+                  },
+                  "startColumn": 30,
+                  "startLine": 65
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "MAX_PERMITTED_DATA_INCREASE in unsafe code: reads into realloc padding beyond data_len now fail Fix: Use the SDK/pinocchio entrypoint deserializer, or make every access stay within one region and within the account's current length."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM013",
+          "ruleIndex": 12
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "let input_start: u64 = 0x400000000;"
+                  },
+                  "startColumn": 28,
+                  "startLine": 72
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "hard-coded input region address 0x400000000: hand-written input parsing Fix: Use the SDK/pinocchio entrypoint deserializer, or make every access stay within one region and within the account's current length."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM013",
+          "ruleIndex": 12
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "unsafe { sol_memcpy_(dst, src, n) }"
+                  },
+                  "startColumn": 14,
+                  "startLine": 81
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "raw syscall `sol_memcpy_`: one call must not span two memory regions Fix: Ensure each raw copy stays inside one region, or split it into one access per region. Prefer safe slice copies (copy_from_slice) on SDK-provided slices, which stay inside one region."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM005",
+          "ruleIndex": 4
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-pinocchio/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "account.realloc(new_len, true)?;"
+                  },
+                  "startColumn": 13,
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "AccountInfo::realloc is deprecated/removed; use resize Fix: Use AccountInfo::resize(new_len) (always zero-fills). Keep growth within 10 KiB per instruction and 10 MiB per account."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM002",
+          "ruleIndex": 1
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-pinocchio/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "account.realloc(new_len, true)?;"
+                  },
+                  "startColumn": 13,
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "realloc with pinocchio 0.8.4 (< 0.9) Fix: Upgrade pinocchio to v0.9+ (or call resize directly)."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "medium"
+          },
+          "ruleId": "DM011",
+          "ruleIndex": 10
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-anchor/Cargo.toml"
+                },
+                "region": {
+                  "startColumn": 1,
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "anchor-lang 0.30.1 is older than 1.2.2 Fix: Upgrade anchor-lang to v1.2.2 or later and rebuild."
+          },
+          "properties": {
+            "engine": "manifest",
+            "severity": "low"
+          },
+          "ruleId": "DM010",
+          "ruleIndex": 9
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vulnerable-native/src/lib.rs"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "let mut data = account.try_borrow_mut_data()?;"
+                  },
+                  "startColumn": 28,
+                  "startLine": 50
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "mutable account-data borrow in a function with no is_writable/owner check Fix: Only write to accounts that are writable and owned by your program. Remove writes that restore the old value; the runtime checks the write, not the final value."
+          },
+          "properties": {
+            "engine": "ast",
+            "severity": "low"
+          },
+          "ruleId": "DM008",
+          "ruleIndex": 7
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://solana.com/upgrades/direct-mapping",
+          "name": "dm-scan",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "AccountInfo::realloc(_, false) grows the length without writing the new bytes, so the first read of them is a read past the real end of the account and fails under virtual_address_space_adjustments."
+              },
+              "help": {
+                "markdown": "**Fix:** Replace with AccountInfo::resize(new_len), which always zero-fills, and stay within the growth limits (10 KiB per instruction, 10 MiB per account, transaction growth cap).\n\n**Runtime error:** `InstructionError::InvalidRealloc (\"Failed to reallocate account data\")`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Breaking Change: Every Account Data Access Is Checked\"",
+                "text": "Replace with AccountInfo::resize(new_len), which always zero-fills, and stay within the growth limits (10 KiB per instruction, 10 MiB per account, transaction growth cap).\nRuntime error: InstructionError::InvalidRealloc (\"Failed to reallocate account data\")\nSource: https://solana.com/upgrades/direct-mapping § \"Breaking Change: Every Account Data Access Is Checked\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM001",
+              "name": "realloc-without-zero-init",
+              "properties": {
+                "severity": "high",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "realloc-without-zero-init"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "AccountInfo::realloc was deprecated in solana-account-info 2.3.0 and removed in 3.0.0. The guide's checklist says to replace realloc with resize. Growth beyond the limits faults."
+              },
+              "help": {
+                "markdown": "**Fix:** Use AccountInfo::resize(new_len) (always zero-fills). Keep growth within 10 KiB per instruction and 10 MiB per account.\n\n**Runtime error:** `InstructionError::InvalidRealloc`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Migration Checklist\"",
+                "text": "Use AccountInfo::resize(new_len) (always zero-fills). Keep growth within 10 KiB per instruction and 10 MiB per account.\nRuntime error: InstructionError::InvalidRealloc\nSource: https://solana.com/upgrades/direct-mapping § \"Migration Checklist\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM002",
+              "name": "deprecated-realloc",
+              "properties": {
+                "severity": "medium",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "deprecated-realloc"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Anchor `realloc` constraint used with Anchor < 0.32 and without `realloc::zero = true`. The guide lists this as needing a fix: grown bytes that are never written are past the account's real end, and reading them now fails."
+              },
+              "help": {
+                "markdown": "**Fix:** Upgrade to Anchor v0.32 or later, or set `realloc::zero = true` on the constraint.\n\n**Runtime error:** `InstructionError::InvalidRealloc`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Migration Checklist\"",
+                "text": "Upgrade to Anchor v0.32 or later, or set `realloc::zero = true` on the constraint.\nRuntime error: InstructionError::InvalidRealloc\nSource: https://solana.com/upgrades/direct-mapping § \"Migration Checklist\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM003",
+              "name": "anchor-realloc-without-zero",
+              "properties": {
+                "severity": "high",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "anchor-realloc-without-zero"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Pointer arithmetic that walks backwards from an account data pointer (e.g. data.as_ptr().sub(8) to reach the 8-byte length field) starts in the account's metadata region and ends in its data region. Accesses that span memory regions are access violations under SIMD-0460."
+              },
+              "help": {
+                "markdown": "**Fix:** Do one access per region: read the length with data.len()/data_len() and the body via a bounds-checked slice (data.get(..n)).\n\n**Runtime error:** `Access violation (ProgramFailedToComplete)`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Breaking Change: Accesses Cannot Span Memory Regions\"",
+                "text": "Do one access per region: read the length with data.len()/data_len() and the body via a bounds-checked slice (data.get(..n)).\nRuntime error: Access violation (ProgramFailedToComplete)\nSource: https://solana.com/upgrades/direct-mapping § \"Breaking Change: Accesses Cannot Span Memory Regions\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM004",
+              "name": "cross-region-pointer-arithmetic",
+              "properties": {
+                "severity": "high",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "cross-region-pointer-arithmetic"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Raw copies (ptr::copy_nonoverlapping, ptr::copy, write_bytes, sol_memcpy_/sol_memmove_/sol_memset_/sol_memcmp_) must not cross a region boundary (account metadata, account data, instruction data, stack, heap). A single load/store/syscall that crosses regions faults."
+              },
+              "help": {
+                "markdown": "**Fix:** Ensure each raw copy stays inside one region, or split it into one access per region. Prefer safe slice copies (copy_from_slice) on SDK-provided slices, which stay inside one region.\n\n**Runtime error:** `Access violation (ProgramFailedToComplete)`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Breaking Change: Accesses Cannot Span Memory Regions\"",
+                "text": "Ensure each raw copy stays inside one region, or split it into one access per region. Prefer safe slice copies (copy_from_slice) on SDK-provided slices, which stay inside one region.\nRuntime error: Access violation (ProgramFailedToComplete)\nSource: https://solana.com/upgrades/direct-mapping § \"Breaking Change: Accesses Cannot Span Memory Regions\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM005",
+              "name": "raw-memory-copy",
+              "properties": {
+                "severity": "medium",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "raw-memory-copy"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Casting account bytes to a fixed-size struct (raw pointer cast, transmute, ptr::read/read_unaligned, slice::from_raw_parts) without checking the length first. If the account is shorter than the struct, the read goes past the end of the account data and now fails."
+              },
+              "help": {
+                "markdown": "**Fix:** Check data_len()/data.len() >= size_of::<T>() before the cast, or use a checked API (bytemuck::try_from_bytes, data.get(..N)).\n\n**Runtime error:** `InstructionError::AccountDataTooSmall / InvalidRealloc`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Breaking Change: Every Account Data Access Is Checked\"",
+                "text": "Check data_len()/data.len() >= size_of::<T>() before the cast, or use a checked API (bytemuck::try_from_bytes, data.get(..N)).\nRuntime error: InstructionError::AccountDataTooSmall / InvalidRealloc\nSource: https://solana.com/upgrades/direct-mapping § \"Breaking Change: Every Account Data Access Is Checked\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM006",
+              "name": "unchecked-struct-cast",
+              "properties": {
+                "severity": "high",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "unchecked-struct-cast"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "get_unchecked / get_unchecked_mut skip bounds checks. On account data, an index at or past data_len() is a read past the end (or an implicit resize on write), which is now checked by the runtime."
+              },
+              "help": {
+                "markdown": "**Fix:** Use checked indexing (data.get(i)) or assert the length before the unchecked access.\n\n**Runtime error:** `InstructionError::AccountDataTooSmall / InvalidRealloc`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Breaking Change: Every Account Data Access Is Checked\"",
+                "text": "Use checked indexing (data.get(i)) or assert the length before the unchecked access.\nRuntime error: InstructionError::AccountDataTooSmall / InvalidRealloc\nSource: https://solana.com/upgrades/direct-mapping § \"Breaking Change: Every Account Data Access Is Checked\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM007",
+              "name": "unchecked-index",
+              "properties": {
+                "severity": "medium",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "unchecked-index"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Function borrows account data mutably but never checks is_writable or the owner. Under the new rules every write is checked against the writable flag and owner, even if the write restores the old value."
+              },
+              "help": {
+                "markdown": "**Fix:** Only write to accounts that are writable and owned by your program. Remove writes that restore the old value; the runtime checks the write, not the final value.\n\n**Runtime error:** `InstructionError::ReadonlyDataModified / ExternalAccountDataModified`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Breaking Change: Every Account Data Access Is Checked\"",
+                "text": "Only write to accounts that are writable and owned by your program. Remove writes that restore the old value; the runtime checks the write, not the final value.\nRuntime error: InstructionError::ReadonlyDataModified / ExternalAccountDataModified\nSource: https://solana.com/upgrades/direct-mapping § \"Breaking Change: Every Account Data Access Is Checked\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM008",
+              "name": "mutable-borrow-without-writable-or-owner-check",
+              "properties": {
+                "severity": "low",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "mutable-borrow-without-writable-or-owner-check"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Anchor before v1.2.2 writes every mutable typed account (Account, InterfaceAccount, AccountLoader, LazyAccount, Migration, incl. Box/Option) back after the handler returns, even if a CPI reassigned it to another program. That write now fails."
+              },
+              "help": {
+                "markdown": "**Fix:** Upgrade to Anchor v1.2.2 (fix: anchor PR #5011) and rebuild. Until then, declare accounts you reassign via CPI as UncheckedAccount/AccountInfo and check owner and type yourself.\n\n**Runtime error:** `InstructionError::ExternalAccountDataModified`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Migration Checklist\" ; https://github.com/solana-foundation/anchor/pull/5011",
+                "text": "Upgrade to Anchor v1.2.2 (fix: anchor PR #5011) and rebuild. Until then, declare accounts you reassign via CPI as UncheckedAccount/AccountInfo and check owner and type yourself.\nRuntime error: InstructionError::ExternalAccountDataModified\nSource: https://solana.com/upgrades/direct-mapping § \"Migration Checklist\" ; https://github.com/solana-foundation/anchor/pull/5011"
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM009",
+              "name": "anchor-exit-after-cpi-reassign",
+              "properties": {
+                "severity": "high",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "anchor-exit-after-cpi-reassign"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "anchor-lang dependency is older than v1.2.2, the release with the exit-after-reassign fix (and older than 0.32 if realloc constraints are affected)."
+              },
+              "help": {
+                "markdown": "**Fix:** Upgrade anchor-lang to v1.2.2 or later and rebuild.\n\n**Runtime error:** `InstructionError::ExternalAccountDataModified (only on CPI-reassign paths)`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Migration Checklist\"",
+                "text": "Upgrade anchor-lang to v1.2.2 or later and rebuild.\nRuntime error: InstructionError::ExternalAccountDataModified (only on CPI-reassign paths)\nSource: https://solana.com/upgrades/direct-mapping § \"Migration Checklist\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM010",
+              "name": "anchor-version-before-fix",
+              "properties": {
+                "severity": "low",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "anchor-version-before-fix"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Pinocchio before v0.9 is used together with realloc. The guide says to upgrade to v0.9 or later, where realloc calls resize (which always zero-fills)."
+              },
+              "help": {
+                "markdown": "**Fix:** Upgrade pinocchio to v0.9+ (or call resize directly).\n\n**Runtime error:** `InstructionError::InvalidRealloc`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Migration Checklist\"",
+                "text": "Upgrade pinocchio to v0.9+ (or call resize directly).\nRuntime error: InstructionError::InvalidRealloc\nSource: https://solana.com/upgrades/direct-mapping § \"Migration Checklist\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM011",
+              "name": "pinocchio-realloc-before-0.9",
+              "properties": {
+                "severity": "medium",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "pinocchio-realloc-before-0.9"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "SIMD-0460 removes stack frame gaps for every program (sBPFv0 included); sBPFv0 call/callx now bumps the stack pointer 4 KiB instead of 8 KiB. Absolute stack addresses, address math across frames, inline asm or overruns that used to hit a gap now read/write the neighbouring frame. This can change behavior WITHOUT an error."
+              },
+              "help": {
+                "markdown": "**Fix:** Remove absolute stack addresses, pointer-to-integer math on stack locals, and out-of-bounds stack accesses. Test stack-heavy unsafe code on devnet and watch for unexplained compute-unit changes.\n\n**Runtime error:** `None (silent) or Access violation`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Breaking Change: Stack Frame Gaps Are Removed\" ; SIMD-0460",
+                "text": "Remove absolute stack addresses, pointer-to-integer math on stack locals, and out-of-bounds stack accesses. Test stack-heavy unsafe code on devnet and watch for unexplained compute-unit changes.\nRuntime error: None (silent) or Access violation\nSource: https://solana.com/upgrades/direct-mapping § \"Breaking Change: Stack Frame Gaps Are Removed\" ; SIMD-0460"
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM012",
+              "name": "stack-layout-dependence",
+              "properties": {
+                "severity": "high",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "stack-layout-dependence"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Hard-coded VM input addresses (0x400000000 / MM_INPUT_START) or use of MAX_PERMITTED_DATA_INCREASE in pointer math indicate a hand-written input deserializer. Reads into the realloc padding beyond data_len, or single accesses spanning the length field, metadata, data or instruction data regions, now fault."
+              },
+              "help": {
+                "markdown": "**Fix:** Use the SDK/pinocchio entrypoint deserializer, or make every access stay within one region and within the account's current length.\n\n**Runtime error:** `AccountDataTooSmall / InvalidRealloc / Access violation`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Breaking Change: Accesses Cannot Span Memory Regions\"",
+                "text": "Use the SDK/pinocchio entrypoint deserializer, or make every access stay within one region and within the account's current length.\nRuntime error: AccountDataTooSmall / InvalidRealloc / Access violation\nSource: https://solana.com/upgrades/direct-mapping § \"Breaking Change: Accesses Cannot Span Memory Regions\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM013",
+              "name": "serialized-input-layout-assumption",
+              "properties": {
+                "severity": "medium",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "serialized-input-layout-assumption"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "The guide's checklist: search your code for `unsafe`, raw pointer casts and realloc. Unsafe code is where account-data and region violations come from."
+              },
+              "help": {
+                "markdown": "**Fix:** Review each unsafe block for reads past data_len, writes to read-only/foreign accounts, cross-region accesses and stack-layout assumptions. Cover it with devnet tests.\n\n**Runtime error:** `varies`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Migration Checklist\"",
+                "text": "Review each unsafe block for reads past data_len, writes to read-only/foreign accounts, cross-region accesses and stack-layout assumptions. Cover it with devnet tests.\nRuntime error: varies\nSource: https://solana.com/upgrades/direct-mapping § \"Migration Checklist\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DM014",
+              "name": "unsafe-code",
+              "properties": {
+                "severity": "info",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "unsafe-code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Program is sBPFv0, the only version that still has stack frame gaps. SIMD-0460 removes them globally and lowers the call/callx frame bump from 8 KiB to 4 KiB, which can silently change stack-dependent code."
+              },
+              "help": {
+                "markdown": "**Fix:** Audit stack-heavy unsafe code, test every instruction on devnet (both gates live there) and compare compute units.\n\n**Runtime error:** `None (silent) or Access violation`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Breaking Change: Stack Frame Gaps Are Removed\"",
+                "text": "Audit stack-heavy unsafe code, test every instruction on devnet (both gates live there) and compare compute units.\nRuntime error: None (silent) or Access violation\nSource: https://solana.com/upgrades/direct-mapping § \"Breaking Change: Stack Frame Gaps Are Removed\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DMP001",
+              "name": "sbpf-v0-stack-gaps",
+              "properties": {
+                "severity": "medium",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "sbpf-v0-stack-gaps"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Program has no upgrade authority (or uses a non-upgradeable loader). If it breaks under the new rules it cannot be fixed; it needs a new program and a user migration."
+              },
+              "help": {
+                "markdown": "**Fix:** Test every instruction on devnet now. If anything fails, plan a new deployment and user migration (check activation with `dm-scan features`).\n\n**Runtime error:** `n/a`\n\n**Source:** https://solana.com/upgrades/direct-mapping § \"Migration Checklist\"",
+                "text": "Test every instruction on devnet now. If anything fails, plan a new deployment and user migration (check activation with `dm-scan features`).\nRuntime error: n/a\nSource: https://solana.com/upgrades/direct-mapping § \"Migration Checklist\""
+              },
+              "helpUri": "https://solana.com/upgrades/direct-mapping",
+              "id": "DMP002",
+              "name": "immutable-program",
+              "properties": {
+                "severity": "medium",
+                "tags": [
+                  "solana",
+                  "direct-mapping",
+                  "SIMD-0460"
+                ]
+              },
+              "shortDescription": {
+                "text": "immutable-program"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

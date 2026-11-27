@@ -1,0 +1,24 @@
+# captured 2026-11-27 19:58 IST (UTC+5:30)
+dm-scan program analysis: JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4
+  cluster:            https://api.mainnet-beta.solana.com
+  loader:             BPFLoaderUpgradeab1e11111111111111111111111 (bpf_loader_upgradeable (loader-v3))
+  programdata:        4Ec7ZxZS6Sbdg5UGSLHbAnM7GQHp2eFd4KYWRexAipQT
+  upgradeable:        true
+  upgrade authority:  CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ
+  last deployed slot: 470226883
+  ELF size:           2892224 bytes
+  machine:            EM_SBPF (263)
+  sBPF version:       v0 (e_flags=0)
+  stack frame gaps:   yes (sBPFv0 layout) - removed under virtual_address_space_adjustments
+  imported symbols:   abort, sol_get_sysvar, sol_invoke_signed_c, sol_keccak256, sol_log_, sol_log_data, sol_memcmp_, sol_memcpy_, sol_memmove_, sol_memset_, sol_panic_, sol_secp256k1_recover, sol_set_return_data, sol_sha256, sol_try_find_program_address
+
+note: virtual_address_space_adjustments is ACTIVE on this cluster (slot 473472000, epoch 1096): violations fail now
+note: imports memory syscalls ["sol_memcmp_", "sol_memcpy_", "sol_memmove_", "sol_memset_"] (normal for most programs; compiler/SDK memcpy goes through them). Raw/unsafe calls must stay inside one memory region
+
+MEDIUM DMP001 [sbpf-v0-stack-gaps] JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4
+       ELF e_flags=0 (sBPFv0): this binary was built for a stack with frame gaps; virtual_address_space_adjustments removes them
+       why: Program is sBPFv0, the only version that still has stack frame gaps. SIMD-0460 removes them globally and lowers the call/callx frame bump from 8 KiB to 4 KiB, which can silently change stack-dependent code.
+       fix: Audit stack-heavy unsafe code, test every instruction on devnet (both gates live there) and compare compute units.
+       err: None (silent) or Access violation
+       ref: https://solana.com/upgrades/direct-mapping § "Breaking Change: Stack Frame Gaps Are Removed"
+

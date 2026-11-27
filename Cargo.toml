@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["crates/dm-scan-core", "crates/dm-scan", "crates/dm-scan-mcp"]
+exclude = ["fixtures"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ItsAshrafSyed/solana-direct-mapping-scanner"
+rust-version = "1.85"
+
+[workspace.dependencies]
+anyhow = "1"
+base64 = "0.22"
+bs58 = "0.5"
+clap = { version = "4.5", features = ["derive"] }
+proc-macro2 = { version = "1", features = ["span-locations"] }
+regex = "1"
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+syn = { version = "2", features = ["full", "visit", "extra-traits"] }
+quote = "1"
+toml = "0.8"
+ureq = { version = "2.10", features = ["json"] }
+walkdir = "2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

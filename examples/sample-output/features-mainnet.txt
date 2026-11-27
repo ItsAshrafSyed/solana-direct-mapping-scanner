@@ -1,0 +1,20 @@
+# captured 2026-11-27 19:58 IST (UTC+5:30)
+Direct-mapping feature gates on https://api.mainnet-beta.solana.com
+  current slot 474583748, epoch 1098
+
+  virtual_address_space_adjustments
+    7VgiehxNxu53KdxgLspGQY8myE6f7UokaWa4jsGcaSz  [SIMD-0460]
+    Adds the access checks + removes stack frame gaps. This is the gate that can break programs.
+    -> ACTIVE since slot 473472000 (epoch 1096)
+
+  account_data_direct_mapping
+    CR3dVN2Yoo95Y96kLSTaziWDAQT2MNEpiWh5cqVq2pNE  [none]
+    Removes the copies. Changes how data reaches the program, not which accesses are allowed.
+    -> ACTIVE since slot 473904000 (epoch 1097)
+
+  syscall_parameter_address_restrictions
+    EDGMC5kxFxGk4ixsNkGt8bW7QL5hDMXnbwaZvYMwNfzF  [SIMD-0459]
+    CPI pointer rules (InvalidPointer). Per the guide, live on mainnet since epoch 995 (June 30, 2026); not part of this upgrade.
+    -> ACTIVE since slot 429840000 (epoch 995)
+
+virtual_address_space_adjustments is ACTIVE here: programs that break the new rules fail on this cluster.

@@ -1,0 +1,29 @@
+dm-scan 0.1.0 - Solana Account Data Direct Mapping (SIMD-0460) source scan
+files scanned: 1  findings: 3  (high 2, medium 0, low 1, info 0)
+
+note: anchor-lang 0.30.1 (from fixtures/vulnerable-anchor/Cargo.toml)
+
+HIGH   DM009 [anchor-exit-after-cpi-reassign] fixtures/vulnerable-anchor/src/lib.rs:36:9
+       mutable `Account` field `pda` in `Delegate` (anchor-lang 0.30.1); the `Delegate` handler reassigns/delegates via CPI at fixtures/vulnerable-anchor/src/lib.rs:19. Anchor's exit write into a reassigned account fails
+       | pub pda: Account<'info, State>,
+       why: Anchor before v1.2.2 writes every mutable typed account (Account, InterfaceAccount, AccountLoader, LazyAccount, Migration, incl. Box/Option) back after the handler returns, even if a CPI reassigned it to another program. That write now fails.
+       fix: Upgrade to Anchor v1.2.2 (fix: anchor PR #5011) and rebuild. Until then, declare accounts you reassign via CPI as UncheckedAccount/AccountInfo and check owner and type yourself.
+       err: InstructionError::ExternalAccountDataModified
+       ref: https://solana.com/upgrades/direct-mapping § "Migration Checklist" ; https://github.com/solana-foundation/anchor/pull/5011
+
+HIGH   DM003 [anchor-realloc-without-zero] fixtures/vulnerable-anchor/src/lib.rs:42:5
+       `realloc` constraint on `state` with anchor-lang 0.30.1 (< 0.32) and no `realloc::zero = true`
+       | #[account(mut, realloc = 8 + 64, realloc::payer = payer, realloc::zero = false)]
+       why: Anchor `realloc` constraint used with Anchor < 0.32 and without `realloc::zero = true`. The guide lists this as needing a fix: grown bytes that are never written are past the account's real end, and reading them now fails.
+       fix: Upgrade to Anchor v0.32 or later, or set `realloc::zero = true` on the constraint.
+       err: InstructionError::InvalidRealloc
+       ref: https://solana.com/upgrades/direct-mapping § "Migration Checklist"
+
+LOW    DM010 [anchor-version-before-fix] fixtures/vulnerable-anchor/Cargo.toml:7:1
+       anchor-lang 0.30.1 is older than 1.2.2
+       why: anchor-lang dependency is older than v1.2.2, the release with the exit-after-reassign fix (and older than 0.32 if realloc constraints are affected).
+       fix: Upgrade anchor-lang to v1.2.2 or later and rebuild.
+       err: InstructionError::ExternalAccountDataModified (only on CPI-reassign paths)
+       ref: https://solana.com/upgrades/direct-mapping § "Migration Checklist"
+
+Next: test every instruction (incl. close, resize and CPI paths) on solana-test-validator and devnet. Guide: https://solana.com/upgrades/direct-mapping
